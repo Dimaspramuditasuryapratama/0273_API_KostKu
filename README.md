@@ -1,15 +1,32 @@
-# KostKu API — Manajemen Kos & Tagihan
+# KostKu API — RESTful Backend Service Manajemen Kos
 
-RESTful API berbasis **Node.js, Express, dan PostgreSQL** untuk pengelolaan kamar kos, tagihan bulanan, dan tiket keluhan penghuni. Proyek ini dibangun sebagai pemenuhan tugas integratif **UCP 2 — Pengembangan Web Servis (PWS-TI503-20261)** untuk memvalidasi ketercapaian CPL05 (CPMK 3, CPMK 4, dan CPMK 5).
+RESTful API untuk sistem manajemen kos (manajemen kamar, tagihan bulanan, dan tiket keluhan penghuni) dengan **Layered Architecture**, autentikasi **JWT (Access & Refresh Token)**, otorisasi **RBAC (`admin` / `tenant`)**, serta validasi input **Zod**.
+
+Proyek ini dibuat untuk memenuhi tugas **UCP 2 — Pengembangan Web Service (PWS-TI503-20261)**.
+
+---
+
+## 👤 Identitas Mahasiswa
+- **Nama:** Dimas Pramudita Surya Pratama
+- **NIM:** 20240140273
+- **Program Studi:** Teknologi Informasi — Universitas Muhammadiyah Yogyakarta
+
+---
+
+## 🔗 Tautan Pengumpulan
+- **Repository GitHub:** https://github.com/Dimaspramuditasuryapratama/0273_API_KostKu
+- **Deployment Vercel (Production):** https://0273-api-kost-ku.vercel.app
+- **Dokumentasi Endpoint:** [`API_DOCS.md`](./API_DOCS.md)
 
 ---
 
 ## 🛠️ Tech Stack
 - **Runtime & Framework:** Node.js, Express.js
-- **Database:** PostgreSQL
-- **Security:** Bcryptjs, JSON Web Token (Access & Refresh Token), RBAC (`admin` & `tenant`), Helmet, CORS, Express Rate Limit, Zod Validation
+- **Database:** PostgreSQL (Hosted on Supabase)
+- **Authentication & Security:** JWT (Access & Refresh Token), Bcrypt, Helmet, CORS, Express Rate Limit
+- **Validation:** Zod
 - **Testing:** Jest & Supertest
-- **Deployment:** Vercel (Serverless) & Cloud PostgreSQL (Neon / Supabase)
+- **Deployment:** Vercel (Serverless)
 
 ---
 
@@ -41,19 +58,24 @@ RESTful API berbasis **Node.js, Express, dan PostgreSQL** untuk pengelolaan kama
 ## 🏗️ Arsitektur Proyek (Layered Architecture)
 ```text
 kostku-api/
-├── database/           # Skema SQL & Seed PostgreSQL
+├── database/
+│   ├── 001_schema.sql      # Skema tabel PostgreSQL
+│   └── 002_seed.sql        # Data awal (admin, tenant, kamar)
 ├── src/
-│   ├── config/         # Koneksi database
-│   ├── middlewares/    # JWT, RBAC, Rate Limit, Validasi, Error Handler
-│   ├── repositories/   # Query SQL (Data Access Layer)
-│   ├── services/       # Logika bisnis (Business Logic Layer)
-│   ├── controllers/    # HTTP Request/Response Handler
-│   ├── routes/         # Definisi endpoint API
-│   ├── validators/     # Skema validasi input (Zod)
-│   └── app.js          # Konfigurasi Express app
-├── tests/              # Unit & Integration test (Jest + Supertest)
-├── index.js            # Entry point server & Vercel
-└── vercel.json         # Konfigurasi deployment Vercel
+│   ├── config/             # Konfigurasi koneksi PostgreSQL (pg pool)
+│   ├── controllers/        # Handler request & response HTTP
+│   ├── middlewares/        # Auth JWT, RBAC, Zod validator, rate limiter, error handler
+│   ├── repositories/       # Query SQL terparameterisasi
+│   ├── routes/             # Definisi endpoint Express
+│   ├── services/           # Logika bisnis & isolasi data tenant
+│   ├── validators/         # Skema validasi Zod
+│   └── app.js              # Konfigurasi aplikasi Express
+├── tests/
+│   └── api.test.js         # Automated test (Jest & Supertest)
+├── API_DOCS.md             # Referensi lengkap endpoint
+├── index.js                # Entry point server
+├── vercel.json             # Konfigurasi deployment Vercel
+└── package.json
 ```
 ## 🚀 Cara Menjalankan Lokal
 1. Clone repositori:
@@ -66,18 +88,49 @@ cd 0273_API_KostKu
 npm install
 ```
 
-3. Salin .env.example menjadi .env, lalu sesuaikan DATABASE_URL dan secret JWT.
+3. Konfigurasi Environment Variables
+Salin .env.example menjadi .env, lalu sesuaikan nilainya:
 
-4. Jalankan skema database database/001_schema.sql dan database/002_seed.sql di PostgreSQL.
+Cuplikan kode
+```bash
+PORT=3000
+NODE_ENV=development
+DATABASE_URL=postgresql://user:password@host:port/dbname
+JWT_SECRET=your_long_random_secret
+JWT_REFRESH_SECRET=your_other_long_random_secret
+JWT_EXPIRES_IN=15m
+JWT_REFRESH_EXPIRES_IN=7d
+```
+
+4. Jalankan Skema & Seed Database
+Eksekusi database/001_schema.sql dan database/002_seed.sql di PostgreSQL / Supabase.
 
 5. Jalankan server:
 ```bash
 npm run dev
-``` 
+```
+Akses healthcheck di http://localhost:3000. 
+
+🧪 Menjalankan Pengujian (Jest & Supertest)
+``` bash
+npm test
+```
+Mencakup 8 skenario pengujian: healthcheck, 404 handler, validasi Zod, proteksi token (401/403), RBAC (403 untuk role tenant), dan autentikasi endpoint /api/bills & /api/tickets.
+
+📌 Ringkasan Endpoint Utama
+- Auth: POST /api/auth/register, POST /api/auth/login, POST /api/auth/refresh, POST /api/auth/logout
+
+- Rooms: GET /api/rooms, GET /api/rooms/:id, POST /api/rooms (Admin), PUT /api/rooms/:id (Admin), DELETE /api/rooms/:id (Admin)
+
+- Bills: GET /api/bills, POST /api/bills (Admin), PATCH /api/bills/:id/pay, PATCH /api/bills/:id/verify (Admin)
+
+- Tickets: GET /api/tickets, POST /api/tickets, PATCH /api/tickets/:id (Admin)
+
+Detail lengkap tersedia di API_DOCS.md.
 
 ## 🔗 Tautan Pengumpulan
 - GitHub: https://github.com/Dimaspramuditasuryapratama/0273_API_KostKu
 
-- Vercel (Live API): (akan ditambahkan setelah deploy)
+- Vercel (Live API): [https://0273-api-kost-ku.vercel.app](https://0273-api-kost-ku.vercel.app)
 
-- Google Docs (Laporan): (akan ditambahkan setelah selesai)
+- Google Docs (Laporan): https://docs.google.com/document/d/1xiLVox938pDenzkFVmfnJVAlxIMTyh6jXtmhN7lBerg/edit?usp=sharing
