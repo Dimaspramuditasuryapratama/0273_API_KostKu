@@ -44,14 +44,14 @@ Proyek ini dibuat untuk memenuhi tugas **UCP 2 — Pengembangan Web Service (PWS
 
 ### Hari 2 — Senin, 28 Desember 2026 (Target: Layered Code, Security, Testing & Deploy)
 **Status:** ⏳ Direncanakan (Target: 25+ total commit)
-- [ ] Implementasi middleware keamanan (`authMiddleware.js`, `rateLimiter.js`, `errorHandler.js`, `validate.js`)
-- [ ] Modul Autentikasi (`register`, `login`, `refresh token`, `logout` dengan revocation)
-- [ ] Modul Manajemen Kamar Kos (`rooms`: CRUD admin & view tenant)
-- [ ] Modul Tagihan Bulanan (`bills`: generate tagihan, konfirmasi bayar, verifikasi admin)
-- [ ] Modul Keluhan / Maintenance Ticket (`tickets`: lapor keluhan & update status admin)
-- [ ] Unit & Integration Testing menggunakan Jest & Supertest (`tests/api.test.js`)
-- [ ] Konfigurasi `vercel.json` dan deployment ke Vercel + Cloud PostgreSQL
-- [ ] Dokumentasi Postman Collection & finalisasi laporan Google Docs
+- [x] Implementasi middleware keamanan (`authMiddleware.js`, `rateLimiter.js`, `errorHandler.js`, `validate.js`)
+- [x] Modul Autentikasi (`register`, `login`, `refresh token`, `logout` dengan revocation)
+- [x] Modul Manajemen Kamar Kos (`rooms`: CRUD admin & view tenant)
+- [x] Modul Tagihan Bulanan (`bills`: generate tagihan, konfirmasi bayar, verifikasi admin)
+- [x] Modul Keluhan / Maintenance Ticket (`tickets`: lapor keluhan & update status admin)
+- [x] Unit & Integration Testing menggunakan Jest & Supertest (`tests/api.test.js`)
+- [x] Konfigurasi `vercel.json` dan deployment ke Vercel + Cloud PostgreSQL
+- [x] Dokumentasi Postman Collection & finalisasi laporan Google Docs
 
 ---
 
