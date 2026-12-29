@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KostKu - Dashboard Manajemen Kos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white transition-all"></div>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-white to-slate-100">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-md border border-slate-200 p-8">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-600 text-white text-xl font-bold mb-3 shadow-sm">K</div>
+        <h1 class="text-2xl font-bold text-slate-900">KostKu</h1>
+        <p class="text-sm text-slate-500">Portal Manajemen & Penghuni Kos</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Email</label>
+          <input id="login-email" type="email" required placeholder="admin@kostku.com"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+          <input id="login-password" type="password" required placeholder="••••••••"
+            class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <button id="login-btn" type="submit"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 rounded-xl text-sm transition shadow-sm">
+          Masuk ke Portal
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-100">
+        <p class="text-xs text-slate-500 text-center mb-2">Isi cepat akun demo:</p>
+        <div class="flex gap-2">
+          <button onclick="fillDemo('admin@kostku.com','password')"
+            class="flex-1 text-xs bg-indigo-50 text-indigo-700 hover:bg-indigo-100 py-2 rounded-lg font-semibold transition">
+            Admin
+          </button>
+          <button onclick="fillDemo('andi@kostku.com','password123')"
+            class="flex-1 text-xs bg-emerald-50 text-emerald-700 hover:bg-emerald-100 py-2 rounded-lg font-semibold transition">
+            Tenant
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div id="dashboard-view" class="hidden min-h-screen flex flex-col">
+    <!-- TOP NAVBAR -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-sm">K</div>
+          <div>
+            <h2 class="text-base font-bold text-slate-900 leading-tight">KostKu</h2>
+            <p class="text-[11px] text-slate-500 leading-none">Manajemen Kos</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+          <button onclick="switchTab('rooms')" id="nav-rooms" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Kamar</button>
+          <button onclick="switchTab('bills')" id="nav-bills" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Tagihan</button>
+          <button onclick="switchTab('tickets')" id="nav-tickets" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition">Keluhan</button>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="hidden sm:flex items-center gap-2">
+            <span id="user-role-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 uppercase">admin</span>
+            <span id="user-email" class="text-xs font-medium text-slate-600">admin@kostku.com</span>
+          </div>
+          <button onclick="logout()" class="text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition">Keluar</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+      <header class="mb-6">
+        <h1 class="text-2xl font-bold text-slate-900">Ringkasan Kos</h1>
+        <p class="text-sm text-slate-500">Pantau ketersediaan kamar, tagihan bulanan, dan tiket keluhan.</p>
+      </header>
+
+      <!-- SUMMARY CARDS -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm border-l-4 border-l-indigo-500">
+          <p class="text-xs font-medium text-slate-500">Total Kamar</p>
+          <p id="stat-total-rooms" class="text-2xl font-bold text-slate-900 mt-1.5">0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm border-l-4 border-l-emerald-500">
+          <p class="text-xs font-medium text-slate-500">Kamar Tersedia</p>
+          <p id="stat-available-rooms" class="text-2xl font-bold text-emerald-600 mt-1.5">0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm border-l-4 border-l-amber-500">
+          <p class="text-xs font-medium text-slate-500">Tagihan Unpaid</p>
+          <p id="stat-unpaid-bills" class="text-2xl font-bold text-amber-600 mt-1.5">0</p>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm border-l-4 border-l-rose-500">
+          <p class="text-xs font-medium text-slate-500">Tiket Aktif</p>
+          <p id="stat-open-tickets" class="text-2xl font-bold text-rose-600 mt-1.5">0</p>
+        </div>
+      </section>
+
+      <!-- TAB: ROOMS -->
+      <section id="tab-rooms" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Data Kamar</h3>
+            <p class="text-xs text-slate-500">Daftar seluruh unit kamar kos.</p>
+          </div>
+          <button id="btn-add-room" onclick="openRoomModal()"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition shadow-sm">
+            + Tambah Kamar
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-6 font-semibold">No</th>
+                <th class="py-3 px-4 font-semibold">No. Kamar</th>
+                <th class="py-3 px-4 font-semibold">Lantai</th>
+                <th class="py-3 px-4 font-semibold">Harga/Bulan</th>
+                <th class="py-3 px-4 font-semibold">Fasilitas</th>
+                <th class="py-3 px-4 font-semibold">Status</th>
+                <th class="py-3 px-6 font-semibold admin-only text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="rooms-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: BILLS -->
+      <section id="tab-bills" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Tagihan Bulanan</h3>
+            <p class="text-xs text-slate-500">Riwayat dan status pembayaran sewa kamar.</p>
+          </div>
+          <button id="btn-add-bill" onclick="openBillModal()"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition shadow-sm">
+            + Buat Tagihan
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-6 font-semibold">ID</th>
+                <th class="py-3 px-4 font-semibold">Kamar</th>
+                <th class="py-3 px-4 font-semibold">Bulan</th>
+                <th class="py-3 px-4 font-semibold">Jumlah</th>
+                <th class="py-3 px-4 font-semibold">Jatuh Tempo</th>
+                <th class="py-3 px-4 font-semibold">Status</th>
+                <th class="py-3 px-6 font-semibold tenant-only text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="bills-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: TICKETS -->
+      <section id="tab-tickets" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Tiket Keluhan</h3>
+            <p class="text-xs text-slate-500">Laporan kerusakan fasilitas dari penghuni kos.</p>
+          </div>
+          <button id="btn-add-ticket" onclick="openTicketModal()"
+            class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition shadow-sm">
+            + Ajukan Keluhan
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-6 font-semibold">ID</th>
+                <th class="py-3 px-4 font-semibold">Kamar</th>
+                <th class="py-3 px-4 font-semibold">Judul</th>
+                <th class="py-3 px-4 font-semibold">Prioritas</th>
+                <th class="py-3 px-4 font-semibold">Status</th>
+                <th class="py-3 px-6 font-semibold">Balasan Admin</th>
+              </tr>
+            </thead>
+            <tbody id="tickets-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT KAMAR (ADMIN) -->
+  <div id="room-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] hidden items-center justify-center p-4 z-40">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl border border-slate-100">
+      <h3 id="room-modal-title" class="text-lg font-bold text-slate-900 mb-4">Tambah Kamar</h3>
+      <form id="room-form" class="space-y-3">
+        <input type="hidden" id="room-id" />
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nomor Kamar</label>
+          <input id="room-number" type="text" required placeholder="B201"
+            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Lantai</label>
+            <input id="room-floor" type="number" required min="1" value="1"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Harga/Bulan (Rp)</label>
+            <input id="room-price" type="number" required min="0" value="850000"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Fasilitas</label>
+          <input id="room-facilities" type="text" required placeholder="AC, WiFi, Kamar Mandi Dalam"
+            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeRoomModal()" class="px-4 py-2 text-sm rounded-xl border border-slate-300 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-4 py-2 text-sm rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL BUAT TAGIHAN (ADMIN) -->
+  <div id="bill-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] hidden items-center justify-center p-4 z-40">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl border border-slate-100">
+      <h3 class="text-lg font-bold text-slate-900 mb-4">Buat Tagihan Baru</h3>
+      <form id="bill-form" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ID Kamar</label>
+            <input id="bill-room-id" type="number" required min="1" value="1"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ID Tenant</label>
+            <input id="bill-tenant-id" type="number" required min="1" value="2"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Bulan Tagihan (YYYY-MM)</label>
+          <input id="bill-month" type="text" required placeholder="2027-01" value="2027-01"
+            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Jumlah (Rp)</label>
+            <input id="bill-amount" type="number" required min="0" value="850000"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Jatuh Tempo</label>
+            <input id="bill-due-date" type="date" required value="2027-01-10"
+              class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeBillModal()" class="px-4 py-2 text-sm rounded-xl border border-slate-300 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-4 py-2 text-sm rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700">Simpan Tagihan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL AJUKAN KELUHAN (TENANT) -->
+  <div id="ticket-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] hidden items-center justify-center p-4 z-40">
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl border border-slate-100">
+      <h3 class="text-lg font-bold text-slate-900 mb-4">Ajukan Keluhan Baru</h3>
+      <form id="ticket-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">ID Kamar</label>
+          <input id="ticket-room-id" type="number" required min="1" value="1"
+            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Judul Keluhan</label>
+          <input id="ticket-title" type="text" required placeholder="Keran air bocor"
+            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Deskripsi</label>
+          <textarea id="ticket-desc" rows="3" required placeholder="Jelaskan kendala yang dialami..."
+            class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Prioritas</label>
+          <select id="ticket-priority" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeTicketModal()" class="px-4 py-2 text-sm rounded-xl border border-slate-300 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-4 py-2 text-sm rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700">Kirim Keluhan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'https://0273-api-kost-ku.vercel.app';
+    let roomsCache = [];
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white ${isError ? 'bg-rose-600' : 'bg-indigo-600'}`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3000);
+    }
+
+    function formatRp(num) { return 'Rp ' + Number(num || 0).toLocaleString('id-ID'); }
+    function fillDemo(email, password) {
+      document.getElementById('login-email').value = email;
+      document.getElementById('login-password').value = password;
+    }
+    function getToken() { return localStorage.getItem('kostku_token'); }
+    function getRole() { return localStorage.getItem('kostku_role') || 'tenant'; }
+
+    async function apiFetch(path, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      const token = getToken();
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `Error ${res.status}`);
+      return data;
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      try {
+        const res = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password })
+        });
+        const d = res.data || res;
+        localStorage.setItem('kostku_token', d.accessToken);
+        localStorage.setItem('kostku_email', d.user?.email || email);
+        localStorage.setItem('kostku_role', d.user?.role || (email.includes('admin') ? 'admin' : 'tenant'));
+        showToast('Login berhasil!');
+        initDashboard();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    function logout() {
+      localStorage.clear();
+      document.getElementById('dashboard-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      ['rooms', 'bills', 'tickets'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        btn.className = t === tab
+          ? 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition'
+          : 'nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+      });
+    }
+
+    async function initDashboard() {
+      if (!getToken()) return;
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('dashboard-view').classList.remove('hidden');
+
+      const role = getRole();
+      document.getElementById('user-email').textContent = localStorage.getItem('kostku_email') || '-';
+      const badge = document.getElementById('user-role-badge');
+      badge.textContent = role;
+      badge.className = role === 'admin'
+        ? 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700 uppercase'
+        : 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 uppercase';
+
+      document.getElementById('btn-add-room').classList.toggle('hidden', role !== 'admin');
+      document.getElementById('btn-add-bill').classList.toggle('hidden', role !== 'admin');
+      document.getElementById('btn-add-ticket').classList.toggle('hidden', role !== 'tenant');
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', role !== 'admin'));
+      document.querySelectorAll('.tenant-only').forEach(el => el.classList.toggle('hidden', role !== 'tenant'));
+
+      switchTab('rooms');
+      await Promise.all([loadRooms(), loadBills(), loadTickets()]);
+    }
+
+    async function loadRooms() {
+      try {
+        const res = await apiFetch('/api/rooms');
+        roomsCache = res.data || [];
+        document.getElementById('stat-total-rooms').textContent = roomsCache.length;
+        document.getElementById('stat-available-rooms').textContent = roomsCache.filter(r => r.status === 'available').length;
+        const isAdmin = getRole() === 'admin';
+        document.getElementById('rooms-tbody').innerHTML = roomsCache.map((r, i) => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-6 text-slate-500">${i + 1}</td>
+            <td class="py-3.5 px-4 font-semibold text-slate-900">${r.room_number}</td>
+            <td class="py-3.5 px-4">Lantai ${r.floor}</td>
+            <td class="py-3.5 px-4 font-medium">${formatRp(r.monthly_price)}</td>
+            <td class="py-3.5 px-4 text-slate-600">${r.facilities || '-'}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${r.status === 'available' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700'}">${r.status}</span>
+            </td>
+            ${isAdmin ? `
+            <td class="py-3.5 px-6 text-right space-x-1.5 whitespace-nowrap">
+              <button onclick="openRoomModal(${r.id})" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200">Edit</button>
+              <button onclick="deleteRoom(${r.id})" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200">Hapus</button>
+            </td>` : ''}
+          </tr>
+        `).join('') || '<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data kamar.</td></tr>';
+      } catch (err) {
+        showToast('Gagal memuat kamar: ' + err.message, true);
+      }
+    }
+
+    async function loadBills() {
+      try {
+        const res = await apiFetch('/api/bills');
+        const list = res.data || [];
+        document.getElementById('stat-unpaid-bills').textContent = list.filter(b => b.status === 'unpaid').length;
+        const isTenant = getRole() === 'tenant';
+        document.getElementById('bills-tbody').innerHTML = list.map(b => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-6 text-slate-500">#${b.id}</td>
+            <td class="py-3.5 px-4 font-medium">Kamar #${b.room_id}</td>
+            <td class="py-3.5 px-4">${b.billing_month}</td>
+            <td class="py-3.5 px-4 font-semibold">${formatRp(b.amount)}</td>
+            <td class="py-3.5 px-4">${(b.due_date || '').slice(0, 10)}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${b.status === 'paid' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${b.status}</span>
+            </td>
+            ${isTenant ? `
+            <td class="py-3.5 px-6 text-right">
+              ${b.status === 'unpaid' ? `<button onclick="payBill(${b.id})" class="px-3 py-1 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">Bayar</button>` : '<span class="text-xs text-slate-400">-</span>'}
+            </td>` : ''}
+          </tr>
+        `).join('') || '<tr><td colspan="7" class="py-8 text-center text-slate-400">Belum ada data tagihan.</td></tr>';
+      } catch (err) {
+        showToast('Gagal memuat tagihan: ' + err.message, true);
+      }
+    }
+
+    async function payBill(id) {
+      const note = prompt('Masukkan catatan pembayaran (misal: Transfer BRI a.n. Andi):');
+      if (!note) return;
+      try {
+        await apiFetch(`/api/bills/${id}/pay`, {
+          method: 'PATCH',
+          body: JSON.stringify({ payment_note: note })
+        });
+        showToast('Pembayaran berhasil dikirim!');
+        loadBills();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    async function loadTickets() {
+      try {
+        const res = await apiFetch('/api/tickets');
+        const list = res.data || [];
+        document.getElementById('stat-open-tickets').textContent = list.filter(t => t.status !== 'resolved').length;
+        document.getElementById('tickets-tbody').innerHTML = list.map(t => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-6 text-slate-500">#${t.id}</td>
+            <td class="py-3.5 px-4">Kamar #${t.room_id}</td>
+            <td class="py-3.5 px-4 font-semibold text-slate-900">${t.title}</td>
+            <td class="py-3.5 px-4 capitalize">${t.priority}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700">${t.status}</span>
+            </td>
+            <td class="py-3.5 px-6 text-slate-600">${t.admin_response || '-'}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="6" class="py-8 text-center text-slate-400">Belum ada tiket keluhan.</td></tr>';
+      } catch (err) {
+        showToast('Gagal memuat tiket: ' + err.message, true);
+      }
+    }
+
+    function openRoomModal(id = null) {
+      document.getElementById('room-id').value = id || '';
+      if (id) {
+        const r = roomsCache.find(x => x.id === id);
+        document.getElementById('room-modal-title').textContent = 'Edit Kamar';
+        document.getElementById('room-number').value = r.room_number;
+        document.getElementById('room-floor').value = r.floor;
+        document.getElementById('room-price').value = r.monthly_price;
+        document.getElementById('room-facilities').value = r.facilities || '';
+      } else {
+        document.getElementById('room-modal-title').textContent = 'Tambah Kamar';
+        document.getElementById('room-form').reset();
+      }
+      document.getElementById('room-modal').classList.remove('hidden');
+      document.getElementById('room-modal').classList.add('flex');
+    }
+
+    function closeRoomModal() {
+      document.getElementById('room-modal').classList.add('hidden');
+      document.getElementById('room-modal').classList.remove('flex');
+    }
+
+    document.getElementById('room-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('room-id').value;
+      const payload = {
+        room_number: document.getElementById('room-number').value.trim(),
+        floor: Number(document.getElementById('room-floor').value),
+        monthly_price: Number(document.getElementById('room-price').value),
+        facilities: document.getElementById('room-facilities').value.trim()
+      };
+      try {
+        if (id) {
+          await apiFetch(`/api/rooms/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+          showToast('Kamar berhasil diperbarui!');
+        } else {
+          await apiFetch('/api/rooms', { method: 'POST', body: JSON.stringify(payload) });
+          showToast('Kamar berhasil ditambahkan!');
+        }
+        closeRoomModal();
+        loadRooms();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    async function deleteRoom(id) {
+      if (!confirm('Yakin ingin menghapus kamar ini?')) return;
+      try {
+        await apiFetch(`/api/rooms/${id}`, { method: 'DELETE' });
+        showToast('Kamar berhasil dihapus!');
+        loadRooms();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    }
+
+    function openBillModal() {
+      document.getElementById('bill-form').reset();
+      document.getElementById('bill-room-id').value = 1;
+      document.getElementById('bill-tenant-id').value = 2;
+      document.getElementById('bill-month').value = '2027-01';
+      document.getElementById('bill-amount').value = 850000;
+      document.getElementById('bill-due-date').value = '2027-01-10';
+      document.getElementById('bill-modal').classList.remove('hidden');
+      document.getElementById('bill-modal').classList.add('flex');
+    }
+
+    function closeBillModal() {
+      document.getElementById('bill-modal').classList.add('hidden');
+      document.getElementById('bill-modal').classList.remove('flex');
+    }
+
+    document.getElementById('bill-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        room_id: Number(document.getElementById('bill-room-id').value),
+        tenant_id: Number(document.getElementById('bill-tenant-id').value),
+        billing_month: document.getElementById('bill-month').value.trim(),
+        amount: Number(document.getElementById('bill-amount').value),
+        due_date: document.getElementById('bill-due-date').value
+      };
+      try {
+        await apiFetch('/api/bills', { method: 'POST', body: JSON.stringify(payload) });
+        showToast('Tagihan berhasil dibuat!');
+        closeBillModal();
+        loadBills();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    function openTicketModal() {
+      document.getElementById('ticket-form').reset();
+      document.getElementById('ticket-modal').classList.remove('hidden');
+      document.getElementById('ticket-modal').classList.add('flex');
+    }
+
+    function closeTicketModal() {
+      document.getElementById('ticket-modal').classList.add('hidden');
+      document.getElementById('ticket-modal').classList.remove('flex');
+    }
+
+    document.getElementById('ticket-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        room_id: Number(document.getElementById('ticket-room-id').value),
+        title: document.getElementById('ticket-title').value.trim(),
+        description: document.getElementById('ticket-desc').value.trim(),
+        priority: document.getElementById('ticket-priority').value
+      };
+      try {
+        await apiFetch('/api/tickets', { method: 'POST', body: JSON.stringify(payload) });
+        showToast('Keluhan berhasil diajukan!');
+        closeTicketModal();
+        loadTickets();
+      } catch (err) {
+        showToast(err.message, true);
+      }
+    });
+
+    if (getToken()) initDashboard();
+  </script>
+</body>
+</html>
