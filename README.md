@@ -30,6 +30,24 @@ Proyek ini dibuat untuk memenuhi tugas **UCP 2 — Pengembangan Web Service (PWS
 
 ---
 
+## Web Dashboard Prototype
+
+Selain RESTful API, proyek ini juga dilengkapi antarmuka web sederhana (`public/index.html`) menggunakan Tailwind CSS untuk memudahkan pengujian dan demo langsung di browser.
+
+- **Akses Live:** `https://0273-api-kost-ku.vercel.app`
+- **Akses Lokal:** `http://localhost:3000` (setelah menjalankan `node index.js`)
+- **Status Health Check API:** `GET /api`
+
+### Fitur Berdasarkan Role (RBAC)
+- **Admin:** Kelola data kamar (Tambah, Edit, Hapus) dan membuat tagihan bulanan.
+- **Tenant:** Melihat daftar kamar, membayar tagihan (`unpaid`), serta mengajukan tiket keluhan.
+
+### Akun Demo
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Admin** | `admin@kostku.com` | `password` |
+| **Tenant** | `andi@kostku.com` | `password123` |
+
 ## 📅 Log Progres Harian
 
 ### Hari 1 — Minggu, 27 Desember 2026 (Target: Fondasi & Database)
